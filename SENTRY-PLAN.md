@@ -39,3 +39,7 @@ Core logic lives in a framework-agnostic TS package (stringtrail-core) with a pu
 - [x] 10. Add coverage badges and per-file coverage indicators; verify against fixture
 - [x] 11. Add one-click copy/edit commands in extension and CLI; verify
 - [x] 12. Write README: how to run CLI, how to install extension, how to wrap core as a plugin
+- [ ] 13. Document xvfb-run requirement for npm run test:host in README and package.json
+- [ ] 14. Improve `stringtrail edit` error to include locale/file context and add a fallback or clearer message when the key is missing in the target locale
+- [ ] 15. Auto-detect default locale (or print a hint) when `en` is absent for copy/edit
+- [ ] 16. Fix `stale` counting dangling references as healthy keys
