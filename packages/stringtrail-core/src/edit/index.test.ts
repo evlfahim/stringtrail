@@ -65,3 +65,34 @@ describe('editValueInFile', () => {
     expect(res.changed).toBe(false);
   });
 });
+
+describe('editValueInFile fallback', () => {
+  let dir: string;
+  beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'st-edit-add-')); });
+  afterEach(() => { fs.rmSync(dir, { recursive: true, force: true }); });
+
+  it('adds a missing key to a JSON file', () => {
+    const p = path.join(dir, 'de.json');
+    fs.writeFileSync(p, '{\n  "greeting": "Hallo"\n}\n');
+    const res = editValueInFile(p, 'farewell', 'Tschüss');
+    expect(res.added).toBe(true);
+    expect(res.oldValue).toBeUndefined();
+    expect(JSON.parse(fs.readFileSync(p, 'utf8')).farewell).toBe('Tschüss');
+  });
+
+  it('adds a missing key to a YAML file', () => {
+    const p = path.join(dir, 'de.yaml');
+    fs.writeFileSync(p, 'greeting: Hallo\n');
+    const res = editValueInFile(p, 'farewell', 'Tschüss');
+    expect(res.added).toBe(true);
+    expect(fs.readFileSync(p, 'utf8')).toContain('farewell: "Tschüss"');
+  });
+
+  it('adds a missing key to a PO file', () => {
+    const p = path.join(dir, 'de.po');
+    fs.writeFileSync(p, 'msgid "greeting"\nmsgstr "Hallo"\n');
+    const res = editValueInFile(p, 'farewell', 'Tschüss');
+    expect(res.added).toBe(true);
+    expect(fs.readFileSync(p, 'utf8')).toContain('msgid "farewell"');
+  });
+});

@@ -14,6 +14,8 @@ export interface EditResult {
   oldValue: string | undefined;
   newValue: string;
   changed: boolean;
+  /** true when the key was missing and had to be added */
+  added?: boolean;
 }
 
 /** One-click copy: return the value of a key from a locale file. */
@@ -107,14 +109,63 @@ export function editValueInContent(content: string, format: LocaleFormat, key: s
   }
 }
 
-/** Edit a key's value in a locale file on disk. Returns the edit result. */
+/** Edit a key's value in a locale file on disk. Returns the edit result.
+ *  If the key is missing, it is added to the file (fallback). */
 export function editValueInFile(filePath: string, key: string, newValue: string): EditResult {
   const format = detectFormat(filePath);
   const content = fs.readFileSync(filePath, 'utf8');
   const parsed = parseLocaleFile(filePath);
   const oldValue = parsed.entries[key];
-  const newContent = editValueInContent(content, format, key, newValue);
+  let newContent: string;
+  let added = false;
+  if (oldValue === undefined) {
+    newContent = addValueInContent(content, format, key, newValue);
+    added = true;
+  } else {
+    try {
+      newContent = editValueInContent(content, format, key, newValue);
+    } catch (err) {
+      throw new Error(`Key "${key}" not found in ${format.toUpperCase()} content of ${filePath}: ${(err as Error).message}`);
+    }
+  }
   const changed = newContent !== content;
   if (changed) fs.writeFileSync(filePath, newContent, 'utf8');
-  return { path: filePath, key, oldValue, newValue, changed };
+  return { path: filePath, key, oldValue, newValue, changed, added };
+}
+
+function addJson(content: string, key: string, newValue: string): string {
+  const trimmed = content.trimEnd();
+  const idx = trimmed.lastIndexOf('}');
+  if (idx === -1) throw new Error('Invalid JSON content');
+  const before = trimmed.slice(0, idx).trimEnd();
+  const prefix = before === '{' || before.endsWith('{') ? '' : ',';
+  return `${before}${prefix}\n  ${JSON.stringify(key)}: ${JSON.stringify(newValue)}\n${trimmed.slice(idx)}`;
+}
+
+function addYaml(content: string, key: string, newValue: string): string {
+  const sep = content.endsWith('\n') || content.trim() === '' ? '' : '\n';
+  return `${content}${sep}${key}: ${yamlScalar(newValue)}\n`;
+}
+
+function addPo(content: string, key: string, newValue: string): string {
+  const sep = content.endsWith('\n') || content.trim() === '' ? '' : '\n';
+  return `${content}${sep}\nmsgid ${JSON.stringify(key)}\nmsgstr ${JSON.stringify(newValue)}\n`;
+}
+
+function addXliff(content: string, key: string, newValue: string): string {
+  const escaped = newValue.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const unit = `  <trans-unit id="${key}">\n    <source>${escaped}</source>\n    <target>${escaped}</target>\n  </trans-unit>\n`;
+  const idx = content.lastIndexOf('</xliff>');
+  if (idx === -1) throw new Error('Invalid XLIFF content');
+  return `${content.slice(0, idx)}${unit}${content.slice(idx)}`;
+}
+
+/** Add a missing key to content, preserving formatting as much as possible. */
+export function addValueInContent(content: string, format: LocaleFormat, key: string, newValue: string): string {
+  switch (format) {
+    case 'json': case 'jsonc': return addJson(content, key, newValue);
+    case 'yaml': return addYaml(content, key, newValue);
+    case 'po': return addPo(content, key, newValue);
+    case 'xliff': return addXliff(content, key, newValue);
+  }
 }

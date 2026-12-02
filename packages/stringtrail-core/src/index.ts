@@ -5,7 +5,7 @@ export { buildKeyMap, usagesForKey, keyForUsage, usageIndex } from './map/index.
 export { diffLocales, extractPlaceholders } from './diff/index.js';
 export type { DiffResult, KeyDiff } from './diff/index.js';
 export type { KeyMap } from './map/index.js';
-export { copyValue, editValueInContent, editValueInFile } from './edit/index.js';
+export { copyValue, editValueInContent, editValueInFile, addValueInContent } from './edit/index.js';
 export type { CopyResult, EditResult } from './edit/index.js';
 export { buildStaleReport } from './stale/index.js';
 export { coverageForLocale, coverageForKey, coverageForFile, coverageReport } from './coverage/index.js';

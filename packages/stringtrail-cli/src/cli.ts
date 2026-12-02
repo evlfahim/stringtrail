@@ -60,7 +60,12 @@ function pickReference(locales: LocaleFile[], preferred?: string): LocaleFile {
     const f = locales.find((l) => l.locale === preferred);
     if (f) return f;
   }
-  return locales.find((l) => l.locale === 'en') ?? locales[0];
+  const en = locales.find((l) => l.locale === 'en');
+  if (en) return en;
+  if (locales.length > 0) {
+    console.error(`Hint: no "en" locale found; defaulting to "${locales[0].locale}" (${locales[0].path}). Use --locale to pick another.`);
+  }
+  return locales[0];
 }
 
 function rel(root: string, p: string): string {
@@ -194,7 +199,10 @@ program.command('edit')
     if (!locale) { console.error(`Locale "${opts.locale}" not found.`); process.exitCode = 1; return; }
     try {
       const result = editValueInFile(locale.path, key, value);
-      if (result.changed) {
+      if (result.added) {
+        console.log(`Added "${key}" to ${result.path} (${locale.locale})`);
+        console.log(`  new: ${result.newValue}`);
+      } else if (result.changed) {
         console.log(`Updated "${key}" in ${result.path} (${locale.locale})`);
         console.log(`  old: ${result.oldValue ?? '<missing>'}`);
         console.log(`  new: ${result.newValue}`);
@@ -202,7 +210,7 @@ program.command('edit')
         console.log(`No change for "${key}" (value identical)`);
       }
     } catch (err) {
-      console.error((err as Error).message);
+      console.error(`Edit failed for "${key}" in locale "${locale.locale}" (${locale.path}): ${(err as Error).message}`);
       process.exitCode = 1;
     }
   });

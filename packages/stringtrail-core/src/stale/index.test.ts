@@ -47,3 +47,13 @@ describe('buildStaleReport', () => {
     expect(r.totalUsages).toBe(0);
   });
 });
+
+describe('dangling reference not healthy', () => {
+  it('does not count a key with no locale as healthy', () => {
+    const locales = [{ path: '/x/en.json', locale: 'en', format: 'json' as const, entries: { greeting: 'Hi' } }];
+    const usages = [{ key: 'a', file: '/x/app.ts', line: 1, column: 1, wrapper: 't' }];
+    const report = buildStaleReport(locales, usages);
+    expect(report.healthyKeys).not.toContain('a');
+    expect(report.missingInLocales.find(m => m.key === 'a')?.missingIn).toEqual(['en']);
+  });
+});

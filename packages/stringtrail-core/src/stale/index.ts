@@ -37,6 +37,10 @@ export function buildStaleReport(locales: LocaleFile[], usages: Usage[]): StaleR
   const missingInLocales: { key: string; missingIn: string[] }[] = [];
   const healthyKeys: string[] = [];
   for (const key of map.keys) {
+    if (locales.length === 0 || !locales.some(l => key in l.entries)) {
+      missingInLocales.push({ key, missingIn: locales.map(l => l.locale) });
+      continue;
+    }
     const missingIn = locales.filter(l => !(key in l.entries)).map(l => l.locale);
     if (missingIn.length > 0) missingInLocales.push({ key, missingIn });
     else healthyKeys.push(key);

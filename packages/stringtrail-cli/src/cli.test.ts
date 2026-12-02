@@ -58,6 +58,17 @@ describe('stringtrail CLI', () => {
     const content = fs.readFileSync(path.join(tmp, 'locales', 'en.json'), 'utf8');
     expect(JSON.parse(content).greeting).toBe('Hi there');
   });
+  it('edit adds a missing key with clear output', () => {
+    const out = run(['edit', 'farewell', 'Tschüss', '--locale', 'de']);
+    expect(out).toContain('Added "farewell"');
+    const content = fs.readFileSync(path.join(tmp, 'locales', 'de.json'), 'utf8');
+    expect(JSON.parse(content).farewell).toBe('Tschüss');
+  });
+  it('stale does not count dangling references as healthy', () => {
+    const out = run(['stale']);
+    const healthyLine = out.split('\n').find(l => l.startsWith('Healthy keys:'));
+    expect(healthyLine).toContain('1');
+  });
   it('edit --locale de updates de value', () => {
     run(['edit', 'greeting', 'Hallo Welt', '--locale', 'de']);
     const content = fs.readFileSync(path.join(tmp, 'locales', 'de.json'), 'utf8');
