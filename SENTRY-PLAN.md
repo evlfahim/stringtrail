@@ -38,4 +38,4 @@ Core logic lives in a framework-agnostic TS package (stringtrail-core) with a pu
 - [x] 9. Build VS Code extension: tree view (health, missing, stale), hover with locale values, document links, code action to extract new key; verify in Extension Host
 - [x] 10. Add coverage badges and per-file coverage indicators; verify against fixture
 - [x] 11. Add one-click copy/edit commands in extension and CLI; verify
-- [ ] 12. Write README: how to run CLI, how to install extension, how to wrap core as a plugin
+- [x] 12. Write README: how to run CLI, how to install extension, how to wrap core as a plugin
