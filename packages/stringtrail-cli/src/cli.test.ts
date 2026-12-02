@@ -1,7 +1,49 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
-describe('cli scaffold', () => {
-  it('is importable', () => {
-    expect(true).toBe(true);
+const CLI = path.resolve(__dirname, '../dist/cli.js');
+
+let tmp: string;
+beforeEach(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stringtrail-cli-'));
+  fs.mkdirSync(path.join(tmp, 'locales'), { recursive: true });
+  fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'locales', 'en.json'), JSON.stringify({ greeting: 'Hello', unused: 'x' }, null, 2));
+  fs.writeFileSync(path.join(tmp, 'locales', 'de.json'), JSON.stringify({ greeting: 'Hallo' }, null, 2));
+  fs.writeFileSync(path.join(tmp, 'src', 'app.ts'), "import { t } from './i18n';\nconst a = t('greeting');\nconst b = t('missing.key');\n");
+});
+afterEach(() => { fs.rmSync(tmp, { recursive: true, force: true }); });
+
+function run(args: string[]): string {
+  return execFileSync('node', [CLI, ...args, '-p', tmp], { encoding: 'utf8' });
+}
+
+describe('stringtrail CLI', () => {
+  it('scan lists locales and usages', () => {
+    const out = run(['scan']);
+    expect(out).toContain('Locale files: 2');
+    expect(out).toContain('greeting');
+    expect(out).toContain('missing.key');
+  });
+  it('diff reports missing keys', () => {
+    const out = run(['diff']);
+    expect(out).toContain('reference: en');
+    expect(out).toContain('unused');
+  });
+  it('stale reports unused and dangling', () => {
+    const out = run(['stale']);
+    expect(out).toContain('unused');
+    expect(out).toContain('missing.key');
+  });
+  it('copy prints the value', () => {
+    const out = run(['copy', 'greeting']);
+    expect(out.trim()).toBe('Hello');
+  });
+  it('copy --locale de prints de value', () => {
+    const out = execFileSync('node', [CLI, 'copy', 'greeting', '--locale', 'de', '-p', tmp], { encoding: 'utf8' });
+    expect(out.trim()).toBe('Hallo');
   });
 });
