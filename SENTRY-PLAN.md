@@ -28,7 +28,7 @@ Core logic lives in a framework-agnostic TS package (stringtrail-core) with a pu
 
 ## Steps
 - [x] 1. Scaffold npm workspace: stringtrail-core (TS), stringtrail-cli, stringtrail-vscode; add vitest and a sample fixture project
-- [ ] 2. Implement locale file parser (JSON/JSONC, YAML, PO, XLIFF) in core with unit tests
+- [x] 2. Implement locale file parser (JSON/JSONC, YAML, PO, XLIFF) in core with unit tests
 - [ ] 3. Implement source scanner: find t('key')/i18n.t/$t/_() wrappers and record file:line usages; unit tests
 - [ ] 4. Implement key-to-code map: build index of key -> usages and usages -> key; unit tests
 - [ ] 5. Implement locale diff: per-key comparison across locales, missing keys, placeholder mismatch detection; unit tests
