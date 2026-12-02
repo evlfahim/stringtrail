@@ -38,6 +38,12 @@ describe('stringtrail CLI', () => {
     expect(out).toContain('unused');
     expect(out).toContain('missing.key');
   });
+  it('coverage reports per-locale and per-key badges', () => {
+    const out = run(['coverage']);
+    expect(out).toContain('Overall:');
+    expect(out).toContain('en:');
+    expect(out).toContain('greeting');
+  });
   it('copy prints the value', () => {
     const out = run(['copy', 'greeting']);
     expect(out.trim()).toBe('Hello');

@@ -8,6 +8,8 @@ export type { KeyMap } from './map/index.js';
 export { copyValue, editValueInContent, editValueInFile } from './edit/index.js';
 export type { CopyResult, EditResult } from './edit/index.js';
 export { buildStaleReport } from './stale/index.js';
+export { coverageForLocale, coverageForKey, coverageForFile, coverageReport } from './coverage/index.js';
+export type { LocaleCoverage, KeyCoverage, FileCoverage } from './coverage/index.js';
 export type { StaleReport } from './stale/index.js';
 import type { Usage } from './scanner/index.js';
 

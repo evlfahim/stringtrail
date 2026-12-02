@@ -1,5 +1,5 @@
 import type { LocaleFile, Usage } from 'stringtrail-core';
-import { buildStaleReport, diffLocales, buildKeyMap } from 'stringtrail-core';
+import { buildStaleReport, diffLocales, buildKeyMap, coverageReport, type LocaleCoverage, type KeyCoverage, type FileCoverage } from 'stringtrail-core';
 
 export interface TreeNode {
   id: string;
@@ -103,14 +103,36 @@ export function buildTree(model: ProjectModel): TreeNode {
     });
   }
 
-  const localeChildren: TreeNode[] = model.locales.map(l => ({
-    id: `locale:${l.locale}`,
-    label: l.locale,
-    description: `${Object.keys(l.entries).length} keys`,
-    kind: 'locale',
-    locale: l.locale,
-    tooltip: l.path,
-  }));
+  const localeChildren: TreeNode[] = model.locales.map(l => {
+    const cov = coverageForLocale(l, model.usages);
+    const icon = cov.badge === 'green' ? '$(pass)' : cov.badge === 'yellow' ? '$(warning)' : '$(error)';
+    return {
+      id: `locale:${l.locale}`,
+      label: l.locale,
+      description: `${cov.referenced}/${cov.total} (${cov.percent}%) ${icon}`,
+      kind: 'locale',
+      locale: l.locale,
+      status: cov.badge === 'green' ? 'ok' : cov.badge === 'yellow' ? 'warn' : 'error',
+      tooltip: `${l.path} — ${cov.percent}% covered`,
+    };
+  });
+
+  const fileChildren: TreeNode[] = (() => {
+    const files = new Map<string, Usage[]>();
+    for (const u of model.usages) {
+      const arr = files.get(u.file) ?? [];
+      arr.push(u);
+      files.set(u.file, arr);
+    }
+    return [...files.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([file, usages]) => ({
+      id: `file:${file}`,
+      label: file.split(/[\\/]/).pop() ?? file,
+      description: `${usages.length} usages, ${new Set(usages.map(u => u.key)).size} keys`,
+      kind: 'usage' as const,
+      tooltip: file,
+      status: 'ok' as const,
+    }));
+  })();
 
   return {
     id: 'root',
@@ -132,6 +154,14 @@ export function buildTree(model: ProjectModel): TreeNode {
         kind: 'missing',
         status: missingChildren.length > 0 ? 'warn' : 'ok',
         children: missingChildren,
+      },
+      {
+        id: 'files',
+        label: 'Files',
+        description: `${fileChildren.length}`,
+        kind: 'health',
+        status: 'ok',
+        children: fileChildren,
       },
       {
         id: 'stale',
@@ -181,18 +211,12 @@ export function newKeyFromText(text: string): string | undefined {
   return extractKeyFromLiteral(text);
 }
 
-export function coverageForLocale(locale: LocaleFile, usages: Usage[]): { total: number; referenced: number; percent: number } {
-  const keys = Object.keys(locale.entries);
-  const referenced = new Set(usages.map(u => u.key));
-  const used = keys.filter(k => referenced.has(k)).length;
-  const total = keys.length;
-  return { total, referenced: used, percent: total === 0 ? 100 : Math.round((used / total) * 100) };
+export function coverageForLocale(locale: LocaleFile, usages: Usage[]): LocaleCoverage {
+  return coverageReport([locale], usages).locales[0];
 }
 
-export function keyCoverage(key: string, locales: LocaleFile[], usages: Usage[]): { present: number; total: number; referenced: boolean } {
-  const present = locales.filter(l => key in l.entries).length;
-  const referenced = usages.some(u => u.key === key);
-  return { present, total: locales.length, referenced };
+export function keyCoverage(key: string, locales: LocaleFile[], usages: Usage[]): KeyCoverage {
+  return coverageReport(locales, usages).keys.find(k => k.key === key) ?? { key, present: 0, total: locales.length, referenced: false, usageCount: 0, badge: 'red' };
 }
 
 export { buildKeyMap };

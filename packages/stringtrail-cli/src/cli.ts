@@ -10,6 +10,7 @@ import {
   diffLocales,
   buildStaleReport,
   copyValue,
+  coverageReport,
   type LocaleFile,
   type Usage,
 } from 'stringtrail-core';
@@ -131,6 +132,30 @@ program.command('stale')
     console.log(`\nMissing in locales: ${report.missingInLocales.length}`);
     for (const m of report.missingInLocales) console.log(`  ${m.key}  missing in: ${m.missingIn.join(', ')}`);
     console.log(`\nHealthy keys: ${report.healthyKeys.length}`);
+  });
+
+program.command('coverage')
+  .description('Show per-locale, per-key and per-file coverage badges')
+  .option('-p, --path <path>', 'project path', '.')
+  .action((opts) => {
+    const root = path.resolve(opts.path);
+    const { locales, usages } = loadProject(root);
+    if (locales.length === 0) { console.error('No locale files found.'); process.exitCode = 1; return; }
+    const report = coverageReport(locales, usages);
+    console.log(`StringTrail coverage — ${root}`);
+    console.log(`Overall: ${report.overallPercent}%`);
+    console.log('\nPer-locale:');
+    for (const c of report.locales) {
+      console.log(`  ${c.locale}: ${c.referenced}/${c.total} (${c.percent}%) [${c.badge}]`);
+    }
+    console.log('\nPer-key:');
+    for (const c of report.keys) {
+      console.log(`  ${c.key}: present ${c.present}/${c.total}, usages ${c.usageCount} [${c.badge}]`);
+    }
+    console.log('\nPer-file:');
+    for (const c of report.files) {
+      console.log(`  ${rel(root, c.file)}: ${c.usages} usages, ${c.keys} keys`);
+    }
   });
 
 program.command('copy')

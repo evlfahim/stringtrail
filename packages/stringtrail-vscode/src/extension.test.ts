@@ -30,10 +30,10 @@ describe('buildTree', () => {
     const m = buildProjectModel(locales, usages);
     const tree = buildTree(m);
     expect(tree.kind).toBe('root');
-    expect(tree.children!.map(c => c.id)).toEqual(['health', 'missing', 'stale']);
+    expect(tree.children!.map(c => c.id)).toEqual(['health', 'missing', 'files', 'stale']);
     const health = tree.children![0];
     expect(health.children!.map(c => c.locale)).toEqual(['en', 'de']);
-    const stale = tree.children![2];
+    const stale = tree.children![3];
     expect(stale.children!.length).toBeGreaterThan(0);
   });
 });
