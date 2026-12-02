@@ -30,6 +30,18 @@ npm run build
 npm test
 ```
 
+### Extension Host smoke test
+
+`npm run test:host` (in `packages/stringtrail-vscode`) launches a real VS Code Extension Host via `@vscode/test-electron`. It needs a display; in headless environments (CI, SSH, containers) run it under a virtual framebuffer:
+
+```sh
+xvfb-run -a npm run test:host -w stringtrail-vscode
+# or, from the package directory:
+cd packages/stringtrail-vscode && xvfb-run -a npm run test:host
+```
+
+A `test:host:headless` script is also provided that wraps the same command in `xvfb-run -a`.
+
 ## CLI
 
 The CLI is a thin wrapper over `stringtrail-core`. After `npm run build`, run it via:

@@ -78,7 +78,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:host": "node test-extension-host.mjs"
+    "test:host": "node test-extension-host.mjs",
+    "test:host:headless": "xvfb-run -a node test-extension-host.mjs"
   },
   "dependencies": {
     "stringtrail-core": "0.1.0"
