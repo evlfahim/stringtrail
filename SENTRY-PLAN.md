@@ -27,7 +27,7 @@ TypeScript/Node (shared core library) + VS Code extension (webview/tree view) + 
 Core logic lives in a framework-agnostic TS package (stringtrail-core) with a pure scan/diff/report API; the VS Code extension and CLI are thin wrappers, so it can be wrapped as a plugin by importing the core and exposing commands/views, or as a web app by serving the same core over HTTP.
 
 ## Steps
-- [ ] 1. Scaffold npm workspace: stringtrail-core (TS), stringtrail-cli, stringtrail-vscode; add vitest and a sample fixture project
+- [x] 1. Scaffold npm workspace: stringtrail-core (TS), stringtrail-cli, stringtrail-vscode; add vitest and a sample fixture project
 - [ ] 2. Implement locale file parser (JSON/JSONC, YAML, PO, XLIFF) in core with unit tests
 - [ ] 3. Implement source scanner: find t('key')/i18n.t/$t/_() wrappers and record file:line usages; unit tests
 - [ ] 4. Implement key-to-code map: build index of key -> usages and usages -> key; unit tests
