@@ -2,6 +2,8 @@ export const STRINGTRAIL_CORE_VERSION = '0.1.0';
 
 export type { Usage } from './scanner/index.js';
 export { buildKeyMap, usagesForKey, keyForUsage, usageIndex } from './map/index.js';
+export { diffLocales, extractPlaceholders } from './diff/index.js';
+export type { DiffResult, KeyDiff } from './diff/index.js';
 export type { KeyMap } from './map/index.js';
 import type { Usage } from './scanner/index.js';
 
