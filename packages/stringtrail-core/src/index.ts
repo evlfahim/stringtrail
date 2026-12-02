@@ -1,12 +1,5 @@
 export const STRINGTRAIL_CORE_VERSION = '0.1.0';
 
-export interface LocaleFile {
-  path: string;
-  locale: string;
-  format: 'json' | 'jsonc' | 'yaml' | 'po' | 'xliff';
-  entries: Record<string, string>;
-}
-
 export interface Usage {
   key: string;
   file: string;
@@ -16,9 +9,21 @@ export interface Usage {
 }
 
 export interface ScanResult {
-  locales: LocaleFile[];
+  locales: import('./locale/index.js').LocaleFile[];
   usages: Usage[];
 }
+
+export {
+  detectFormat,
+  localeFromPath,
+  parseJson,
+  parseYaml,
+  parsePo,
+  parseXliff,
+  parseLocaleContent,
+  parseLocaleFile,
+} from './locale/index.js';
+export type { LocaleFile, LocaleFormat } from './locale/index.js';
 
 export function placeholder(): string {
   return STRINGTRAIL_CORE_VERSION;
