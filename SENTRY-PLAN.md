@@ -33,7 +33,7 @@ Core logic lives in a framework-agnostic TS package (stringtrail-core) with a pu
 - [x] 4. Implement key-to-code map: build index of key -> usages and usages -> key; unit tests
 - [x] 5. Implement locale diff: per-key comparison across locales, missing keys, placeholder mismatch detection; unit tests
 - [x] 6. Implement stale usage report: unused keys (no usages) and dangling references (usages with no key); unit tests
-- [ ] 7. Implement one-click copy/edit API: copy value, edit value in locale file (round-trip preserving formatting); unit tests
+- [x] 7. Implement one-click copy/edit API: copy value, edit value in locale file (round-trip preserving formatting); unit tests
 - [ ] 8. Build CLI: `stringtrail scan`, `stringtrail diff`, `stringtrail stale`, `stringtrail copy <key>`; verify against fixture
 - [ ] 9. Build VS Code extension: tree view (health, missing, stale), hover with locale values, document links, code action to extract new key; verify in Extension Host
 - [ ] 10. Add coverage badges and per-file coverage indicators; verify against fixture
