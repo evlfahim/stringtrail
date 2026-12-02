@@ -1,0 +1,4 @@
+{
+  "app.title": "Beispiel-App",
+  "greeting": "Hallo, {name}!"
+}

@@ -1,0 +1,6 @@
+{
+  "app.title": "Sample App",
+  "greeting": "Hello, {name}!",
+  "farewell": "Goodbye",
+  "unused.key": "This key has no code references"
+}
