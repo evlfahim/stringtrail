@@ -15,20 +15,56 @@
     "Other"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onView:stringtrail.tree"
   ],
   "contributes": {
     "commands": [
       {
         "command": "stringtrail.scan",
         "title": "StringTrail: Scan project"
+      },
+      {
+        "command": "stringtrail.refresh",
+        "title": "StringTrail: Refresh"
+      },
+      {
+        "command": "stringtrail.copyKey",
+        "title": "StringTrail: Copy key value"
+      },
+      {
+        "command": "stringtrail.copyLocale",
+        "title": "StringTrail: Copy locale values"
+      },
+      {
+        "command": "stringtrail.editKey",
+        "title": "StringTrail: Edit key value"
+      },
+      {
+        "command": "stringtrail.openUsage",
+        "title": "StringTrail: Open usage"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "stringtrail.tree",
+          "name": "StringTrail"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "stringtrail.tree",
+        "contents": "No i18n keys found yet. Open a project with locale files."
       }
     ]
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:host": "node test-extension-host.mjs"
   },
   "dependencies": {
     "stringtrail-core": "0.1.0"
@@ -37,6 +73,7 @@
     "@types/node": "^22.20.7",
     "@types/vscode": "^1.90.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^2.1.0",
+    "@vscode/test-electron": "^2.5.2"
   }
 }
