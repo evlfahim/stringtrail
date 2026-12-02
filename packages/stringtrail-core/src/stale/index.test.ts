@@ -4,8 +4,8 @@ import type { LocaleFile } from '../locale/index.js';
 import type { Usage } from '../scanner/index.js';
 
 const locales: LocaleFile[] = [
-  { locale: 'en', format: 'json', filePath: 'en.json', entries: { 'a.b': 'A', 'unused': 'U', 'partial': 'P' } },
-  { locale: 'de', format: 'json', filePath: 'de.json', entries: { 'a.b': 'A-de', 'unused': 'U-de' } },
+  { locale: 'en', format: 'json', path: 'en.json', entries: { 'a.b': 'A', 'unused': 'U', 'partial': 'P' } },
+  { locale: 'de', format: 'json', path: 'de.json', entries: { 'a.b': 'A-de', 'unused': 'U-de' } },
 ];
 
 const usages: Usage[] = [
