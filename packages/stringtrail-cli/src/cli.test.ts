@@ -52,4 +52,15 @@ describe('stringtrail CLI', () => {
     const out = execFileSync('node', [CLI, 'copy', 'greeting', '--locale', 'de', '-p', tmp], { encoding: 'utf8' });
     expect(out.trim()).toBe('Hallo');
   });
+  it('edit updates a value in place', () => {
+    const out = run(['edit', 'greeting', 'Hi there']);
+    expect(out).toContain('Updated "greeting"');
+    const content = fs.readFileSync(path.join(tmp, 'locales', 'en.json'), 'utf8');
+    expect(JSON.parse(content).greeting).toBe('Hi there');
+  });
+  it('edit --locale de updates de value', () => {
+    run(['edit', 'greeting', 'Hallo Welt', '--locale', 'de']);
+    const content = fs.readFileSync(path.join(tmp, 'locales', 'de.json'), 'utf8');
+    expect(JSON.parse(content).greeting).toBe('Hallo Welt');
+  });
 });

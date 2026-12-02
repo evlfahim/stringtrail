@@ -207,10 +207,17 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     updateStatusBar();
   }));
 
-  context.subscriptions.push(vscode.commands.registerCommand('stringtrail.copyKey', async (key: string) => {
+  context.subscriptions.push(vscode.commands.registerCommand('stringtrail.copyKey', async (key: string, localeArg?: string) => {
     const m = model;
-    const ref = m.locales.find(l => l.locale === 'en') ?? m.locales[0];
-    if (!ref) { vscode.window.showWarningMessage('No locale files found.'); return; }
+    if (m.locales.length === 0) { vscode.window.showWarningMessage('No locale files found.'); return; }
+    let ref: LocaleFile;
+    if (localeArg) {
+      const found = m.locales.find(l => l.locale === localeArg);
+      if (!found) { vscode.window.showErrorMessage(`Locale "${localeArg}" not found.`); return; }
+      ref = found;
+    } else {
+      ref = m.locales.find(l => l.locale === 'en') ?? m.locales[0];
+    }
     try {
       const result = copyValue(ref, key);
       await vscode.env.clipboard.writeText(result.value);
@@ -237,12 +244,23 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenter);
   }));
 
-  context.subscriptions.push(vscode.commands.registerCommand('stringtrail.editKey', async (key?: string) => {
+  context.subscriptions.push(vscode.commands.registerCommand('stringtrail.editKey', async (key?: string, localeArg?: string) => {
     const m = model;
-    const ref = m.locales.find(l => l.locale === 'en') ?? m.locales[0];
-    if (!ref) { vscode.window.showWarningMessage('No locale files found.'); return; }
+    if (m.locales.length === 0) { vscode.window.showWarningMessage('No locale files found.'); return; }
     const target = key ?? await vscode.window.showInputBox({ prompt: 'Key to edit', placeHolder: 'e.g. greeting' });
     if (!target) return;
+    let ref: LocaleFile;
+    if (localeArg) {
+      const found = m.locales.find(l => l.locale === localeArg);
+      if (!found) { vscode.window.showErrorMessage(`Locale "${localeArg}" not found.`); return; }
+      ref = found;
+    } else if (m.locales.length === 1) {
+      ref = m.locales[0];
+    } else {
+      const pick = await vscode.window.showQuickPick(m.locales.map(l => ({ label: l.locale, description: l.path })), { placeHolder: 'Locale to edit' });
+      if (!pick) return;
+      ref = m.locales.find(l => l.locale === pick.label)!;
+    }
     const current = ref.entries[target];
     const newValue = await vscode.window.showInputBox({ prompt: `Edit "${target}" (${ref.locale})`, value: current ?? '' });
     if (newValue === undefined) return;

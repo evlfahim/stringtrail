@@ -58,7 +58,21 @@
         "view": "stringtrail.tree",
         "contents": "No i18n keys found yet. Open a project with locale files."
       }
-    ]
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "stringtrail.copyKey",
+          "when": "view == stringtrail.tree && viewItem == key",
+          "group": "stringtrail@1"
+        },
+        {
+          "command": "stringtrail.editKey",
+          "when": "view == stringtrail.tree && viewItem == key",
+          "group": "stringtrail@2"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -10,6 +10,7 @@ import {
   diffLocales,
   buildStaleReport,
   copyValue,
+  editValueInFile,
   coverageReport,
   type LocaleFile,
   type Usage,
@@ -172,6 +173,34 @@ program.command('copy')
     try {
       const result = copyValue(locale, key);
       console.log(result.value);
+    } catch (err) {
+      console.error((err as Error).message);
+      process.exitCode = 1;
+    }
+  });
+
+
+program.command('edit')
+  .description('Edit a locale value in place (round-trip preserving formatting)')
+  .argument('<key>', 'key to edit')
+  .argument('<value>', 'new value')
+  .option('-p, --path <path>', 'project path', '.')
+  .option('--locale <locale>', 'locale to edit (default: first locale)')
+  .action((key, value, opts) => {
+    const root = path.resolve(opts.path);
+    const { locales } = loadProject(root);
+    if (locales.length === 0) { console.error('No locale files found.'); process.exitCode = 1; return; }
+    const locale = opts.locale ? locales.find((l) => l.locale === opts.locale) : pickReference(locales);
+    if (!locale) { console.error(`Locale "${opts.locale}" not found.`); process.exitCode = 1; return; }
+    try {
+      const result = editValueInFile(locale.path, key, value);
+      if (result.changed) {
+        console.log(`Updated "${key}" in ${result.path} (${locale.locale})`);
+        console.log(`  old: ${result.oldValue ?? '<missing>'}`);
+        console.log(`  new: ${result.newValue}`);
+      } else {
+        console.log(`No change for "${key}" (value identical)`);
+      }
     } catch (err) {
       console.error((err as Error).message);
       process.exitCode = 1;
